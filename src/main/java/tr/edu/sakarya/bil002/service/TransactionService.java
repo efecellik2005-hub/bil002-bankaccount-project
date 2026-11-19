@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tr.edu.sakarya.bil002.model.Account;
+import tr.edu.sakarya.bil002.dto.AccountSummary;
 import tr.edu.sakarya.bil002.model.Transaction;
 import tr.edu.sakarya.bil002.model.TransactionStatus;
 import tr.edu.sakarya.bil002.model.TransactionType;
@@ -46,5 +47,19 @@ public class TransactionService {
                 .stream()
                 .mapToDouble(Transaction::getAmount)
                 .sum();
+    }
+
+    @Transactional(readOnly = true)
+    public AccountSummary summarize(String accountNumber) {
+        List<Transaction> transactions = getHistory(accountNumber);
+        double totalDeposited = transactions.stream()
+                .filter(transaction -> transaction.getType() == TransactionType.DEPOSIT)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+        double totalWithdrawn = transactions.stream()
+                .filter(transaction -> transaction.getType() == TransactionType.WITHDRAWAL)
+                .mapToDouble(Transaction::getAmount)
+                .sum();
+        return new AccountSummary(totalDeposited, totalWithdrawn, transactions.size());
     }
 }

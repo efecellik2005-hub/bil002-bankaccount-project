@@ -186,16 +186,8 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public AccountSummary getSummary(String accountNumber) {
-        List<Transaction> transactions = getTransactionHistory(accountNumber);
-        double totalDeposited = transactions.stream()
-                .filter(transaction -> transaction.getType() == TransactionType.DEPOSIT)
-                .mapToDouble(Transaction::getAmount)
-                .sum();
-        double totalWithdrawn = transactions.stream()
-                .filter(transaction -> transaction.getType() == TransactionType.WITHDRAWAL)
-                .mapToDouble(Transaction::getAmount)
-                .sum();
-        return new AccountSummary(totalDeposited, totalWithdrawn, transactions.size());
+        getAccount(accountNumber);
+        return transactionService.summarize(accountNumber);
     }
 
     private void requireActive(Account account) {
