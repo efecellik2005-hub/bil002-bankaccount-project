@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "BIL002 BankAccount API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "hesapNo", "value": ""},
+    {"key": "hedefNo", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "01 Hesap Aç",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ownerName\":\"Postman Kullanıcısı\",\"accountType\":\"STANDARD\",\"initialBalance\":1000}"},
+        "url": "{{baseUrl}}/api/accounts"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const r = pm.response.json();",
+        "pm.expect(r.accountNumber).to.match(/^[1-9][0-9]{9}$/);",
+        "pm.collectionVariables.set('hesapNo', r.accountNumber);"
+      ]}}]
+    },
+    {
+      "name": "02 Hedef Hesap Aç",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ownerName\":\"Hedef Kullanıcı\",\"accountType\":\"PREMIUM\",\"initialBalance\":100}"},
+        "url": "{{baseUrl}}/api/accounts"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('hedefNo', pm.response.json().accountNumber);"
+      ]}}]
+    },
+    {
+      "name": "03 Hesap Sorgula",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/accounts/{{hesapNo}}"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Hesap numarası doğru', () => pm.expect(pm.response.json().accountNumber).to.eql(pm.collectionVariables.get('hesapNo')));"
+      ]}}]
+    },
+    {
+      "name": "04 Para Yatır",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"amount\":500}"},
+        "url": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Bakiye arttı', () => pm.expect(pm.response.json().balance).to.eql(1500));"
+      ]}}]
+    },
+    {
+      "name": "05 Geçersiz Para Yatırma",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"amount\":-1}"},
+        "url": "{{baseUrl}}/api/accounts/{{hesapNo}}/deposit"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+        "pm.test('JSON hata gövdesi', () => pm.expect(pm.response.json()).to.have.property('message'));"
+      ]}}]
+    },
+    {
+      "name": "06 Para Çek",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"amount\":100}"},
+        "url": "{{baseUrl}}/api/accounts/{{hesapNo}}/withdraw"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Bakiye azaldı', () => pm.expect(pm.response.json().balance).to.eql(1400));"
+      ]}}]
+    },
+    {
+      "name": "07 Transfer",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"fromAccount\":\"{{hesapNo}}\",\"toAccount\":\"{{hedefNo}}\",\"amount\":200}"},
+        "url": "{{baseUrl}}/api/transactions/transfer"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Başarı mesajı', () => pm.expect(pm.response.json().message).to.eql('Transfer başarılı'));"
+      ]}}]
+    },
+    {
+      "name": "08 İşlem Geçmişi",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/accounts/{{hesapNo}}/transactions"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Liste boş değil', () => pm.expect(pm.response.json().length).to.be.above(0));"
+      ]}}]
+    },
+    {
+      "name": "09 Hesap Özeti",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/accounts/{{hesapNo}}/summary"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.test('Özet alanları var', () => { const r=pm.response.json(); pm.expect(r).to.have.keys('totalDeposited','totalWithdrawn','transactionCount'); });"
+      ]}}]
+    },
+    {
+      "name": "10 Bulunamayan Hesap",
+      "request": {"method": "GET", "url": "{{baseUrl}}/api/accounts/9999999999"},
+      "event": [{"listen": "test", "script": {"exec": [
+        "pm.test('404 beklenir - H-09 bulgusu', () => pm.response.to.have.status(404));"
+      ]}}]
+    }
+  ]
+}
