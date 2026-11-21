@@ -1,7 +1,7 @@
 # BIL 002 Dönem Projesi Test Raporu
 
 **Öğrenci Adı:** [AD SOYAD]  
-**Öğrenci No:** [ÖĞRENCİ NO]  
+**Öğrenci No:** 23010903102
 **Tarih:** 21 Kasım 2026  
 **Repo URL:** [PUBLIC GITHUB REPO URL]
 
@@ -146,11 +146,19 @@ vardır.
 
 | Senaryo | Kullanıcı | Ortalama | 90p | Throughput | Hata % |
 |---|---:|---:|---:|---:|---:|
-| Canlı servis: yatırma + sorgulama | 50 | Canlı koşudan sonra doldurulacak | Canlı koşudan sonra doldurulacak | Canlı koşudan sonra doldurulacak | Canlı koşudan sonra doldurulacak |
+| Canlı servis: yatırma + sorgulama | 50 | 7.818,94 ms | 42.080 ms | 5,44 istek/sn | %17,064 |
 
-Canlı servis yolu öğrenciye özel gizli token ve çalışma anında oluşturulan hesap numarası
-gerektirdiği için değerler uydurulmamıştır. Çalıştırma komutu `performans/sonuclar/README.md`
-dosyasındadır; token hiçbir zaman repoya yazılmamalıdır.
+Testte 545 örnek oluştu. Bunların 452'si başarılı, 93'ü bağlantı kurulamadığı için başarısızdır.
+Başarılı isteklerin 237'si 10 TL yatırma işlemidir. Buna göre beklenen son bakiye 2.370 TL iken
+canlı servis 1.970 TL döndürmüştür. Başarılı HTTP yanıtına rağmen 400 TL'lik güncelleme kaybı,
+eşzamanlı yatırmalarda lost-update / yarış durumu bulunduğunu göstermektedir. Bu nedenle yalnızca
+yanıt süresi değil, veri tutarlılığı açısından da kritik bir darboğaz vardır.
+
+![JMeter canlı servis dashboard](img/jmeter-dashboard.png)
+
+Ham CSV `performans/sonuclar/canli-sonuclar.csv`, tam HTML dashboard ise
+`performans/sonuclar/html/index.html` altındadır. Öğrenciye özel token sonuçlardan temizlenmiş ve
+repoya yazılmamıştır.
 
 ## 8. CI/CD Pipeline
 
@@ -176,6 +184,7 @@ ekran görüntüsü bu bölüme eklenmelidir.
 | H-11 | G-6, R-3.5 | Önceki gün çekimi bugünkü limite katılmamalı → katıldı | `withdraw_oncekiGunKaydiBugununLimitineDahilEdilmemeli` | Beyaz kutu | Yüksek |
 | H-12 | R-2.7 | Reddedilen yatırma denemesi FAILED kaydı oluşturmalı → kayıt yok | `deposit_reddedilenDeneme_failedKaydiOlusturmali` | Beyaz kutu | Düşük |
 | H-13 | API hata tablosu | Olmayan hesap GET isteği 404 dönmeli → 200/null döndü | `getAccount_bulunamayan_404Donmeli` | API | Orta |
+| H-14 | G-5, R-2.5 | 237 başarılı 10 TL yatırma sonunda 2.370 TL beklenirken 1.970 TL kaldı; 400 TL güncelleme kayboldu | `bankaccount-yuk-testi.jmx` + bakiye doğrulaması | Performans/eşzamanlılık | Kritik |
 
 Her hata, ilgili testte başlangıç hesabı oluşturulup tabloda yazan işlem tek kez uygulanarak yeniden
 üretilebilir. Hata testleri uygulama düzeltilmediği sürece kırmızı kalacak şekilde `hata` etiketiyle
@@ -188,6 +197,9 @@ değerlendirildiği transfer eksiklerini; durum geçişi ise bakiyeli kapatma ve
 hatalarını görünür yaptı. Beyaz kutu yaklaşımı önceki güne ait işlemin yanlış filtrelenmesi ve FAILED
 kayıt dalının hiç bulunmaması gibi dışarıdan seçilmesi zor kusurları yakaladı. API testleri servis
 sonucu doğru olsa bile HTTP durum kodunun yanlış olabileceğini gösterdi.
+Canlı yük testi ise tekil isteklerde görülmeyen kritik bir eşzamanlılık hatasını ortaya çıkardı:
+başarılı dönen yatırmaların bir bölümü bakiyeye yansımadı. Bu bulgu, G-5 atomiklik kuralının yük
+altında korunmadığını ve finansal veri kaybı riski bulunduğunu gösterir.
 
 Projeye yeniden başlansaydı önce gereksinim-test izlenebilirlik matrisi oluşturulur, zamana bağlı
 kurallar için saat bağımlılığı en başta soyutlanır ve performans testi için ayrı, tekrar üretilebilir
