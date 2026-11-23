@@ -1,9 +1,14 @@
 # BIL 002 Dönem Projesi Test Raporu
 
-**Öğrenci Adı:** [AD SOYAD]  
+**Öğrenci Adı:** Efe Çelik
+
 **Öğrenci No:** 23010903102
-**Tarih:** 21 Kasım 2026  
-**Repo URL:** [PUBLIC GITHUB REPO URL]
+
+**Tarih:** 21 Kasım 2026
+
+**Kısım 1 Repo URL:** [KISIM 1 PUBLIC GITHUB REPO URL]
+
+**Kısım 2 Repo URL:** [KISIM 2 PUBLIC GITHUB REPO URL]
 
 ## 1. Statik Test Sonuçları
 
@@ -84,6 +89,19 @@ Tüm testler (`@hata` dahil) çalıştırılarak JaCoCo raporu üretildi.
 Hedef olan service paketi dal kapsamı ≥ %80 sağlandı. Kapsanamayan dallar ağırlıklı olarak rastgele
 hesap numarası çakışması ve aynı hatanın birden fazla kombinasyonla tekrarlandığı koruma dallarıdır.
 
+| Metot / dal | Koşul | Yakalayan test metodu | Kapsandı mı? |
+|---|---|---|---|
+| `createAccount` | ad boş / dolu | `createAccount_bosAd_reddedilir`, `createAccount_nullBakiye_sifirKabulEdilir` | Evet |
+| `createAccount` | STANDARD / PREMIUM dışı tür | `createAccount_gecersizTur_reddedilir` | Evet |
+| `deposit` | tutar geçerli / sıfır / negatif | `deposit_birKurus_minimumGecerli`, `deposit_sifirMiktar_reddedilmeli`, `deposit_negatifMiktar_reddedilmeli` | Evet |
+| `checkDepositLimit` | STANDARD / PREMIUM ve limit altı / üstü | `deposit_standartMaksimum_10000TL`, `deposit_standartMaksimumuAsan_10000Virgul01TL`, `deposit_premiumMaksimum_50000TL`, `deposit_premiumMaksimumuAsan_50000Virgul01TL` | Evet |
+| `withdraw` | tutar geçerli / geçersiz ve bakiye yeterli / yetersiz | `withdraw_gunlukLimitKontrol_standartTamSinir`, `withdraw_bakiyedenFazla_reddedilmeli`, `withdraw_tamBakiye_cekilebilmeli` | Evet |
+| `checkDailyWithdrawalLimit` | STANDARD / PREMIUM günlük sınır | `withdraw_gunlukLimitKontrol_standartTamSinir`, `withdraw_gunlukLimitKontrol_premiumTamSinir`, `withdraw_oncekiGunKaydiBugununLimitineDahilEdilmemeli` | Evet |
+| `transfer` | hesap durumları / aynı hesap / bakiye | `transfer_kaynakDondurulmus_reddedilmeli`, `transfer_hedefDondurulmus_reddedilmeli`, `transfer_ayniHesap_reddedilmeli`, `transfer_ikisiDeAktif_basarili` | Evet |
+| `freezeAccount`, `unfreezeAccount`, `closeAccount` | tüm geçerli ve geçersiz durum geçişleri | `hesap_aktiftenDonduruldu`, `hesap_aktifkenCozme_reddedilmeli`, `hesap_kapaliykenTekrarKapatma_reddedilmeli` ve Bölüm 2.4 testleri | Evet |
+| `calculateInterest` | STANDARD / PREMIUM ve ACTIVE / FROZEN | `calculateInterest_standartHesap_dogruFaiz`, `calculateInterest_premiumHesap_dogruFaizVeYuvarlama`, `interest_dondurulmusHesap_409Donmeli` | Evet |
+| `TransactionService.summarize` | DEPOSIT / WITHDRAWAL / diğer işlem türleri | `summary_yatirmaCekmeVeIslemSayilariniDonmeli`, `getSummary_islemYoksaSifirDoner` | Evet |
+
 ![JaCoCo kapsam raporu](img/jacoco.png)
 
 Ham çıktı: [`docs/kapsama/jacoco.csv`](kapsama/jacoco.csv)
@@ -119,7 +137,7 @@ sınıfında tutuldu.
 ## 6. Entegrasyon ve API Testleri
 
 MockMvc ile hesap oluşturma/listeleme/sorgulama, para yatırma/çekme, durum işlemleri, faiz, geçmiş ve
-transfer uçları başarılı ve hatalı isteklerle sınandı. Toplam 18 controller entegrasyon testi ve bir
+transfer uçları başarılı ve hatalı isteklerle sınandı. Toplam 21 controller entegrasyon testi ve bir
 TDD entegrasyon testi vardır.
 
 | Test ID | Metot | Endpoint | Beklenen | Sonuç |
@@ -127,7 +145,7 @@ TDD entegrasyon testi vardır.
 | API-01 | POST | `/api/accounts` | 201 | Geçti |
 | API-02 | POST | `/api/accounts` (geçersiz tür) | 400 | Geçti |
 | API-03 | GET | `/api/accounts/{no}` | 200 | Geçti |
-| API-04 | GET | `/api/accounts/{olmayan}` | 404 | **200 döndü (H-12)** |
+| API-04 | GET | `/api/accounts/{olmayan}` | 404 | **200 döndü (H-13)** |
 | API-05 | POST | `/{no}/deposit` | 200 | Geçti |
 | API-06 | POST | `/{no}/withdraw` (yetersiz) | 422 | Geçti |
 | API-07 | POST | `/{no}/close` (bakiyeli) | 409 | **200 döndü (H-08)** |
@@ -137,6 +155,15 @@ TDD entegrasyon testi vardır.
 
 Postman koleksiyonu `docs/postman/` altındadır; hesap numarası koleksiyon değişkenine aktarılır ve
 istekler `pm.test(...)` kontrolleri içerir.
+
+### 6.1 Canlı Servis Kabul Testi
+
+21 Kasım 2026 tarihinde öğrenciye ayrılan canlı örnekte API üzerinden 16 kabul kontrolü yeniden
+çalıştırıldı. Hesap açma, sorgulama, yatırma, çekme, transfer, geçmiş, dondurma, çözme, faiz ve kapatma
+akışlarının 15'i beklenen HTTP kodunu verdi. Olmayan hesap sorgusu ise beklenen 404 yerine 200 dönerek
+H-13 bulgusunu canlı ortamda da doğruladı. Maskelenmiş sonuç tablosu
+[`docs/canli-servis/kabul-sonuclari.md`](canli-servis/kabul-sonuclari.md) dosyasındadır; öğrenci tokenı
+ve gerçek temel URL repoya yazılmamıştır.
 
 ## 7. Performans Testi
 
@@ -186,9 +213,26 @@ ekran görüntüsü bu bölüme eklenmelidir.
 | H-13 | API hata tablosu | Olmayan hesap GET isteği 404 dönmeli → 200/null döndü | `getAccount_bulunamayan_404Donmeli` | API | Orta |
 | H-14 | G-5, R-2.5 | 237 başarılı 10 TL yatırma sonunda 2.370 TL beklenirken 1.970 TL kaldı; 400 TL güncelleme kayboldu | `bankaccount-yuk-testi.jmx` + bakiye doğrulaması | Performans/eşzamanlılık | Kritik |
 
-Her hata, ilgili testte başlangıç hesabı oluşturulup tabloda yazan işlem tek kez uygulanarak yeniden
-üretilebilir. Hata testleri uygulama düzeltilmediği sürece kırmızı kalacak şekilde `hata` etiketiyle
-ayrılmıştır.
+### 9.1 Yeniden Üretme Adımları
+
+| Hata | Yeniden üretme adımları |
+|---|---|
+| H-01 | ACTIVE STANDARD hesap aç; `deposit(0)` çağır; isteğin reddedilmesi gerekirken bakiyenin değişmeden başarıyla döndüğünü gözle. |
+| H-02 | 500 TL bakiyeli ACTIVE hesap aç; 500 TL çek; bakiye 0 olmalı, fakat `InsufficientBalanceException` oluşur. |
+| H-03 | 1.000 TL bakiyeli hesabı dondur; 100 TL çek; işlem reddedilmesi gerekirken tamamlanır. |
+| H-04 | İki ACTIVE hesap aç; hedefi dondur; kaynaktan hedefe 100 TL aktar; transfer reddedilmesi gerekirken tamamlanır. |
+| H-05 | Tek ACTIVE hesap aç; kaynak ve hedefe aynı hesap numarasını vererek 100 TL aktar; istek reddedilmez. |
+| H-06 | `initialBalance=-0.01` ile STANDARD hesap aç; 400 beklenirken negatif bakiyeli hesap oluşur. |
+| H-07 | Bir hesabı dondur; aynı hesabı ikinci kez dondur; durum hatası beklenirken işlem başarıyla döner. |
+| H-08 | Pozitif bakiyeli ACTIVE hesap aç; kapatma isteği gönder; 409 beklenirken hesap CLOSED olur. |
+| H-09 | 1.000 TL STANDARD ve PREMIUM hesaplara aylık faiz uygula; 1.002,50 / 1.004,17 beklenirken tamsayı kaybı nedeniyle düşük sonuç oluşur. |
+| H-10 | 21.000 TL bakiyeli PREMIUM hesap aç; tam 20.000 TL çek; sınır değeri kabul edilmesi gerekirken limit hatası oluşur. |
+| H-11 | STANDARD hesaba önceki gün tarihli 5.000 TL SUCCESS çekim kaydı ekle; bugün 100 TL çek; eski kayıt bugünkü limite katılarak işlem reddedilir. |
+| H-12 | ACTIVE hesaba `deposit(-1)` uygula; ret sonrası işlem geçmişini sorgula; zorunlu FAILED kaydı bulunmaz. |
+| H-13 | Var olmayan 10 haneli hesap numarasına `GET /api/accounts/{no}` gönder; 404 yerine 200 ve `null` gövde döner. |
+| H-14 | Tek hesabı 0 TL ile aç; 50 eşzamanlı kullanıcıyla 60 saniye 10 TL yatır; başarılı yatırma sayısı × 10 ile son bakiyeyi karşılaştır; 400 TL eksik bakiye oluşur. |
+
+Hata testleri uygulama düzeltilmediği sürece kırmızı kalacak şekilde `hata` etiketiyle ayrılmıştır.
 
 ## 10. Sonuç ve Değerlendirme
 

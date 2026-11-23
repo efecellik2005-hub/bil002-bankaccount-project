@@ -117,7 +117,7 @@
       "name": "10 Bulunamayan Hesap",
       "request": {"method": "GET", "url": "{{baseUrl}}/api/accounts/9999999999"},
       "event": [{"listen": "test", "script": {"exec": [
-        "pm.test('404 beklenir - H-09 bulgusu', () => pm.response.to.have.status(404));"
+        "pm.test('404 beklenir - H-13 bulgusu', () => pm.response.to.have.status(404));"
       ]}}]
     }
   ]
