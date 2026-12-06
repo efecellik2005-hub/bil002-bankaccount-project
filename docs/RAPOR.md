@@ -6,9 +6,9 @@
 
 **Tarih:** 21 Kasım 2026
 
-**Kısım 1 Repo URL:** [KISIM 1 PUBLIC GITHUB REPO URL]
+**Kısım 1 Repo URL:** https://github.com/efecellik2005-hub/bil002-bankaccount-project
 
-**Kısım 2 Repo URL:** [KISIM 2 PUBLIC GITHUB REPO URL]
+**Kısım 2 Repo URL:** https://github.com/efecellik2005-hub/bil002-selenium-cucumber-project
 
 ## 1. Statik Test Sonuçları
 
