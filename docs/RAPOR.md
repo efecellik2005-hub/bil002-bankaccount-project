@@ -191,8 +191,8 @@ repoya yazılmamıştır.
 
 Mevcut `.github/workflows/ci.yml` korunmuştur. Temiz test grubu yerelde 55/55 geçti; Checkstyle
 sıfır ihlalle tamamlandı. `@hata` grubu 25 beklenen kırmızı sonuç (22 assertion failure, 3 beklenen
-davranışta fırlatılan istisna) üreterek kasıtlı hataları kanıtladı. GitHub'a push sonrasında Actions
-ekran görüntüsü bu bölüme eklenmelidir.
+davranışta fırlatılan istisna) üreterek kasıtlı hataları kanıtladı. Son commit'in GitHub Actions
+çalışması yeşildir: [BIL002 CI Pipeline — run #2](https://github.com/efecellik2005-hub/bil002-bankaccount-project/actions/runs/47671168325).
 
 ## 9. Bulunan Hatalar
 
