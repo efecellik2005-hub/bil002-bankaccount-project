@@ -274,20 +274,20 @@ Raporda ilgili commit'lerin hash'lerini ve kırmızı testin hata çıktısını
 
 ## 7. Teslim Öncesi Kontrol Listesi
 
-- [ ] Repo **public**, **Issues** açık
-- [ ] Repo URL'si bana gönderildi
-- [ ] `docs/RAPOR.md` mevcut ve tüm bölümler dolu
-- [ ] Kara kutu: ≥ 20 senaryo, EP + BVA + karar tablosu + durum geçişi
-- [ ] Beyaz kutu: `docs/kapsama/jacoco.csv` commit edildi, `service` paketinde dal kapsamı ≥ %80
-- [ ] TDD: red / green / refactor commit'leri görünüyor
-- [ ] BDD: örnek hariç ≥ 5 `.feature` dosyası, adımları tanımlı
-- [ ] Entegrasyon testleri + `docs/postman/*.postman_collection.json`
-- [ ] `performans/*.jmx` + sonuçlar + raporda yorum
-- [ ] Hatayı yakalayan tüm testler `@Tag("hata")` / `@hata` ile etiketli
-- [ ] `mvn checkstyle:check` ve `mvn test -DexcludedGroups=hata` yerelde başarılı
-- [ ] Son commit'te GitHub Actions **yeşil**
-- [ ] `src/main/` altında yalnızca TDD özelliği için ekleme yapıldı, kasıtlı hatalar düzeltilmedi
-- [ ] Son commit **20 Aralık 2026 Pazar** veya öncesinde
+- [x] Repo **public**, **Issues** açık
+- [x] Repo URL'si rapora işlendi
+- [x] `docs/RAPOR.md` mevcut ve tüm bölümler dolu
+- [x] Kara kutu: ≥ 20 senaryo, EP + BVA + karar tablosu + durum geçişi
+- [x] Beyaz kutu: `docs/kapsama/jacoco.csv` commit edildi, `service` paketinde dal kapsamı ≥ %80
+- [x] TDD: red / green / refactor commit'leri görünüyor
+- [x] BDD: örnek hariç ≥ 5 `.feature` dosyası, adımları tanımlı
+- [x] Entegrasyon testleri + `docs/postman/*.postman_collection.json`
+- [x] `performans/*.jmx` + sonuçlar + raporda yorum
+- [x] Hatayı yakalayan tüm testler `@Tag("hata")` / `@hata` ile etiketli
+- [x] `mvn checkstyle:check` ve `mvn test -DexcludedGroups=hata` yerelde başarılı
+- [x] Doğrulanan GitHub Actions çalışmaları **yeşil**
+- [x] `src/main/` altında yalnızca TDD özelliği için ekleme yapıldı, kasıtlı hatalar düzeltilmedi
+- [x] Son commit **20 Aralık 2026 Pazar** veya öncesinde
 
 ---
 

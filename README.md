@@ -104,20 +104,18 @@ bankaccount-api/
 └── docs/                          Gereksinimler, API, rapor şablonu
 ```
 
-## Test İskeletleri
+## Test Kapsamı
 
 | Dosya | Teknik | Açıklama |
 |-------|--------|----------|
-| [blackbox/AccountServiceBlackBoxTest.java](src/test/java/tr/edu/sakarya/bil002/blackbox/AccountServiceBlackBoxTest.java) | EP, BVA, karar tablosu, durum geçişi | Gövdeleri `// TODO` olan 20 test metodu |
-| [whitebox/AccountServiceWhiteBoxTest.java](src/test/java/tr/edu/sakarya/bil002/whitebox/AccountServiceWhiteBoxTest.java) | Dal kapsama | Başlangıç metotları; geri kalanını siz ekleyeceksiniz |
-| [integration/AccountControllerIntegrationTest.java](src/test/java/tr/edu/sakarya/bil002/integration/AccountControllerIntegrationTest.java) | MockMvc ile HTTP testleri | Başlangıç metotları |
-| [bdd/CucumberRunnerTest.java](src/test/java/tr/edu/sakarya/bil002/bdd/CucumberRunnerTest.java) | BDD / Cucumber | Koşucu; örnek adımlar `ParaYatirmaAdimlari.java` içinde |
+| [blackbox/AccountServiceBlackBoxTest.java](src/test/java/tr/edu/sakarya/bil002/blackbox/AccountServiceBlackBoxTest.java) | EP, BVA, karar tablosu, durum geçişi | 20 anlamlı test metodu ve kasıtlı hata kanıtları |
+| [whitebox/AccountServiceWhiteBoxTest.java](src/test/java/tr/edu/sakarya/bil002/whitebox/AccountServiceWhiteBoxTest.java) | Dal kapsama | Service dal kapsamı %86,5; JaCoCo çıktısı `docs/kapsama/` altında |
+| [integration/AccountControllerIntegrationTest.java](src/test/java/tr/edu/sakarya/bil002/integration/AccountControllerIntegrationTest.java) | MockMvc ile HTTP testleri | Hesap, işlem ve hata yanıtları için entegrasyon testleri |
+| [bdd/CucumberRunnerTest.java](src/test/java/tr/edu/sakarya/bil002/bdd/CucumberRunnerTest.java) | BDD / Cucumber | Beş teslim feature'ı ve tanımlı adımlar |
 
-> **Not:** Boş test metotları "geçti" olarak görünür. Bir testin anlamlı olması için en az bir
-> doğrulama (`assertEquals`, `assertThrows`, `andExpect(...)` vb.) içermesi gerekir.
-> Kasıtlı hataları yakalayan testleriniz **kırmızı (başarısız)** olacaktır — bu beklenen bir
-> durumdur. Uygulama kodunu düzeltmeyin; bu testleri **`@Tag("hata")`** (Cucumber'da **`@hata`**)
-> ile etiketleyin ki CI yeşil kalsın, hatayı da raporlayın. Ayrıntılar:
+> **Not:** Kasıtlı üretim hatalarını yakalayan testler **`@Tag("hata")`** (Cucumber'da
+> **`@hata`**) ile ayrılmıştır. Temiz test grubu ve Checkstyle yeşil CI adımında çalışır;
+> beklenen kırmızı sonuçlar raporda ayrıca listelenir. Ayrıntılar:
 > [ODEV_REHBERI.md §4](docs/ODEV_REHBERI.md#4-hatayı-yakalayan-testler-hata-etiketi)
 
 BDD senaryoları `src/test/resources/features/` altından çalıştırılır. Adım tanımlarını
